@@ -50,6 +50,9 @@ def main():
     s = json.dumps(data, indent=4, sort_keys=True)
     print(s)
 
+    with open("demofile.json", "w") as f:
+        f.write(my_json)
+
 if __name__ == "__main__":
    main()
 

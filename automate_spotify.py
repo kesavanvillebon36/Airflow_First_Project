@@ -33,8 +33,10 @@
 # under the License.
 
 from __future__ import annotations
+import sys
+sys.path.append('/home/kesav/airflowtuto')
 
-from lib.spotify import main
+from spotify import main
 
 import pendulum
 
@@ -44,14 +46,13 @@ from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk import dag, task
 
 
-
 # [START dag_decorator_usage]
 
 @dag(
 
     schedule=None,
 
-    start_date=pendulum.datetime(2025, 11, 15, tz="UTC+1"),
+    start_date=pendulum.datetime(2025, 11, 15, tz="UTC"),
 
     catchup=False,
 
@@ -61,14 +62,13 @@ from airflow.sdk import dag, task
 
 )
 
-def example_display_name():
+def fetch_data_from_spotify():
+
 
     sample_task_1 = PythonOperator(
 
-        task_id="sample_task_1",
-
-        task_display_name="Sample Task 1",
-
+        task_id= "fetch", python_callable =main
+        
     )
 
 
@@ -79,13 +79,21 @@ def example_display_name():
         pass
 
 
-    sample_task_1 >> sample_task_2()
+    sample_task_1
 
 
 
-example_dag = example_display_name()
+fetch_data_from_spotify()
 
 # [END dag_decorator_usage]
+
+
+
+
+
+
+
+
 
 
 
