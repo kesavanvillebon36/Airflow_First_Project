@@ -4,7 +4,9 @@
 # Import Module
 import requests
 import json
+import datetime
 from dotenv import dotenv_values
+
 
 """
     Get Bearer Token
@@ -13,7 +15,7 @@ from dotenv import dotenv_values
 
 secrets = dotenv_values(".env")
 
-def main():
+def get_token():
     client_id = secrets["client_id"]
     client_secret = secrets["client_secret"]
     data = {
@@ -24,31 +26,53 @@ def main():
     response = requests.post("https://accounts.spotify.com/api/token", data=data)
     answer = response.json()
     token_bearer = answer['access_token']
+    return token_bearer
 
-    # Website URL
-    URL = 'https://api.spotify.com/v1/artists/4zCH9qm4R2DADamUHMCa6O/top-tracks?market=US'
-
-
-    # class list set
-    class_list = set()
-
+def request_page_top_tracks(URL, token_bearer): 
     headers = {
         "Authorization": f"Bearer {token_bearer}",
         "Accept": "application/json"
     }
-    #response = requests.get("https://api.exemple.com/vms")
-    # Page content from Website URL
-    page = requests.get(URL, headers=headers )
-    #print(page.status_code)
-    #print(page.content)
-    my_json = page.content.decode('utf8').replace("'", '"')
-    print(my_json)
-    print('- ' * 20)
+    return requests.get(URL, headers=headers )
+
+def json_formatted_file(page):
+    #print(my_json)
+    #print('- ' * 20)
 
     # Load the JSON to a Python list & dump it back out as formatted JSON
-    data = json.loads(my_json)
-    s = json.dumps(data, indent=4, sort_keys=True)
-    print(s)
+    data = json.loads(page.content)
+    return json.dumps(data, indent=4, sort_keys=True)
+
+
+def main():
+
+    token_bearer = get_token()
+    dico_artists = {"Bad Bunny": "4q3ewBCX7sLwd24euuV69X",
+                    "Taylor Swift" : "06HL4z0CvFAxyc27GXpf02",
+                    "The Weekend" : "1Xyo4u8uXC1ZmMpatF05PJ",
+                    "Drake" : "3TVXtAsR1Inumwj472S9r4",
+                    "Billie Eilish" : "6qqNVTkY8uBg9cP3Jd7DAH",
+                    "Kendrick Lamar" : "2YZyLoL8N0Wb9xBt1NhZWg",
+                    "Bruno Mars" : "0du5cEVh5yTK9QJze8zA0C",
+                    "Ariana Grande" : "66CXWjxzNUsdJxJ2JdwvnR",
+                    "Arijit Singh" : "4YRxDV8wJFPHPTeXepOstw",
+                    "Fuerza Regida" : "0ys2OFYzWYB5hRDLCsBqxt",
+                    "Anirudh Ravichander" : "4zCH9qm4R2DADamUHMCa6O",
+                    "Sabrina Carpenter" : "74KM79TiuVKeVCqs8QtB0B"
+                    }
+
+    for name, id in dico_artists.items():
+        # Website URL
+        URL = f'https://api.spotify.com/v1/artists/{id}/top-tracks?market=US'
+        
+        
+        
+        page = request_page_top_tracks(URL, token_bearer=token_bearer)
+        s = json_formatted_file(page)
+        #print(s)
+        current_date = datetime.datetime.today().strftime('%Y-%m-%d')
+        with open(f"raw/spotify/artist/top_tracks_{name}_{current_date}.json", "w") as f:
+            f.write(s)
 
 if __name__ == "__main__":
    main()
